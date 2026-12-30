@@ -1,4 +1,4 @@
-# NovaCoin Android and UI Redesign Progress
+﻿# NovaCoin Android and UI Redesign Progress
 
 ## Current status
 Android build support is complete and previously validated for ARM64 on a Xiaomi Mi 6 and x86_64 on the Windows `NovaCoin_API30` emulator. The current workstream is a presentation-only redesign for Android. The repository inspection and redesign plan are complete, and the main wallet shell presentation step has been implemented and built. The signed shell APK installed and launched on the x86_64 emulator without a fatal exception; the known non-fatal Qt `QMimeDatabase` warning remains.
@@ -99,7 +99,7 @@ Android build support is complete and previously validated for ARM64 on a Xiaomi
 - [x] Add `doc/build-android-ru.md` with the corresponding Russian build instructions.
 - [x] Commit Android build support separately from future UI/appearance changes (`587f08d0`, `Add Android build support and documentation`).
 
-## Known issues and decisions
+## Pull request\n- Presentation changes committed as `752af57b` (`Redesign Android wallet UI`).\n- Branch `android-ui-redesign` pushed to `origin`.\n- Pull request created against `nova-coin/novacoin` `master`: https://github.com/nova-coin/novacoin/pull/1\n\n## Known issues and decisions
 - The current x86_64 liboqs install stores Falcon-512 size macros in `oqs/sig_falcon.h`; `src/falconkey.h` now includes that header explicitly. The algorithm constants remain unchanged, preserving the existing serialized key sizes.
 - Qt x86_64 installation lacks the QML module libraries; NovaCoin does not reference QML targets, so the top-level `find_package(Qt5 ...)` no longer requests `Qml`.
 - Berkeley DB x86_64 was configured with `--host=x86_64-linux-android`, static libraries, and C++ support; executable utility targets were produced but are not intended for the APK. The first build used `CFLAGS='-O3'` without `-fPIC`, causing `R_X86_64_PC32` relocation errors; rebuilding with `-fPIC` fixed the link.
@@ -118,3 +118,4 @@ Android build support is complete and previously validated for ARM64 on a Xiaomi
 - Build documentation is available in English at `doc/build-android.md` and Russian at `doc/build-android-ru.md`; both describe the verified WSL2, x86_64 emulator, and generic Android device workflows, including Android 5.0/API 21 minimum, 64-bit ABI requirements, and minimum memory/storage guidance.
 - Repository review completed for the focused Android infrastructure set: `CMakeLists.txt`, `src/falconkey.h`, `src/net.cpp`, `doc/build-android.md`, `doc/build-android-ru.md`, and `PROGRESS.md`. Numerous other worktree changes and generated APK/log artifacts remain unrelated and must not be included in the infrastructure commit.
 - Android infrastructure was committed separately as `587f08d0` (`Add Android build support and documentation`). UI changes and unrelated generated artifacts remain outside that commit.
+
