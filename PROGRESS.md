@@ -1,14 +1,69 @@
-# NovaCoin Android Build Progress
+# NovaCoin Android and UI Redesign Progress
 
 ## Current status
-The `android-build` branch contains uncommitted Android portability changes. ARM64 and x86_64 APKs have now been built. The x86_64 APK was signed with a local debug key, installed, and launched successfully on the Windows Android emulator; no crash was observed in the initial logcat sample. The ARM64 APK was manually installed and launched successfully on a Xiaomi Mi 6 running Android 9. A Qt MIME-data warning remains to investigate separately.
+Android build support is complete and previously validated for ARM64 on a Xiaomi Mi 6 and x86_64 on the Windows `NovaCoin_API30` emulator. The current workstream is a presentation-only redesign for Android. The repository inspection and redesign plan are complete, and the main wallet shell presentation step has been implemented and built. The signed shell APK installed and launched on the x86_64 emulator without a fatal exception; the known non-fatal Qt `QMimeDatabase` warning remains.
 
-## Architecture
-- Native application: Qt 5 Widgets shared library packaged with `androiddeployqt`/Gradle.
-- Android API: native API 21, compile SDK 31, target SDK 30.
-- Current emulator: Windows AVD `NovaCoin_API30`, Android 11/API 30, ABI `x86_64`.
-- Existing device build: ARM64 (`arm64-v8a`), intended for the Xiaomi Mi 6.
-- New build: x86_64 Qt toolchain at `/opt/novacoin-deps/qt-5.15-android-x86_64`.
+## Architecture and UI findings
+- Native application: Qt 5.15 **Widgets**, not QML. The UI is composed primarily of `.ui` Designer forms plus C++ widget classes under [`src/qt`](src/qt).
+- Main shell: [`BitcoinGUI`](src/qt/bitcoingui.cpp:76) is a [`QMainWindow`](src/qt/bitcoingui.h:38) using [`QToolBar`](src/qt/bitcoingui.cpp:467), [`QMenuBar`](src/qt/bitcoingui.cpp:427), [`QStackedWidget`](src/qt/bitcoingui.cpp:203), and [`QStatusBar`](src/qt/bitcoingui.cpp:212).
+- Main content: [`OverviewPage`](src/qt/overviewpage.ui:4) is a `.ui` form whose object names are consumed by [`OverviewPage::setBalance()`](src/qt/overviewpage.cpp:141), [`OverviewPage::setModel()`](src/qt/overviewpage.cpp:182), and related presentation slots.
+- Other screens and dialogs are also Qt Widgets Designer forms, including send, receive/address book, transaction history, minting, options, RPC console, authentication, multisig, QR code, intro, and about screens.
+- Build system: [`CMakeLists.txt`](CMakeLists.txt:35) enables `AUTOMOC`, `AUTORCC`, and `AUTOUIC`, finds Qt5 `Core`, `Widgets`, `Gui`, `Network`, and `LinguistTools`, and compiles the `.ui` forms listed in [`generic_sources`](CMakeLists.txt:109).
+- Resources: [`bitcoin.qrc`](src/qt/bitcoin.qrc:1) packages icons, splash artwork, spinner, and translations. There is no QML module, QML resource, Material Controls dependency, or standalone QSS theme currently configured.
+- Android packaging: Qt `androiddeployqt`/Gradle packages the Qt Widgets shared library. The deployment process and ABI-specific settings are documented in [`doc/build-android.md`](doc/build-android.md:1) and [`doc/build-android-ru.md`](doc/build-android-ru.md:1). No repository-level `android/` source directory or custom Android manifest/resources directory is present; deployment metadata is generated in the build directory.
+- Business-logic boundary: wallet/client models, network, database, algorithms, and existing core signals/slots must remain unchanged. Redesign changes are limited to `.ui`, presentation styles, layout parameters, icons/resources, and narrowly scoped view-only sizing/style code where required for touch presentation.
+
+## Android Material redesign plan — pending approval
+
+### Phase 0 — guardrails and visual system
+- [ ] Preserve all model classes, algorithms, network/database code, data queries, and existing signal/slot routing.
+- [ ] Keep Qt Widgets and `.ui` forms; do not rewrite the application to QML without explicit approval.
+- [ ] Establish a shared dark Material-inspired palette: deep application background, elevated surface cards, high-contrast primary text, muted secondary text, blue accent, semantic success/warning/error colors, and consistent 12–16px spacing.
+- [ ] Define touch rules for the redesign: clickable controls at least 48x48 dp-equivalent, comfortable row heights, visible focus/pressed states, and no reliance on right-click or hover-only behavior.
+- [ ] Replace fixed desktop assumptions with layouts, size policies, stretch factors, scroll areas, and relative sizing. Avoid new fixed window dimensions or pixel-coordinate positioning.
+
+### Phase 1 — main wallet shell
+- [x] Modernize [`BitcoinGUI`](src/qt/bitcoingui.cpp:76) presentation without changing its actions or navigation slots.
+- [x] Remove the hard-coded startup `resize()` calls so the shell remains resizable and content-driven.
+- [x] Apply the Android-only dark Material-inspired theme to the main window, menus, toolbar/navigation controls, status bar, progress indicator, and selected/pressed states.
+- [x] Place the existing primary QAction toolbar in the bottom toolbar area on Android, retaining the existing actions, shortcuts, menu entries, and page switching behavior.
+- [x] Build the Android x86_64 target, package/sign the shell APK, install it on `NovaCoin_API30`, and confirm the Qt activity is displayed without a fatal exception.
+
+### Phase 2 — Overview / wallet home
+- [ ] Redesign [`overviewpage.ui`](src/qt/overviewpage.ui:1) as a responsive vertical mobile layout with elevated balance and recent-transaction cards.
+- [ ] Preserve every object name used by [`overviewpage.cpp`](src/qt/overviewpage.cpp:141), including balance labels, warning labels, transaction list, and transaction bindings.
+- [ ] Use adaptive layout nesting and scrollable content so narrow portrait screens do not clip balance fields or recent transactions.
+- [ ] Increase transaction row touch area and improve contrast without changing the transaction model, proxy, delegate semantics, or click signal.
+- [ ] Build and validate the Overview-only step on the emulator before proceeding.
+
+### Phase 3 — primary wallet workflows
+- [ ] Redesign send coins and send-entry forms with stacked mobile fields, 48px controls, clear fee/amount hierarchy, and scrollable content.
+- [ ] Redesign receive coins/address book and edit-address forms for touch selection, readable addresses, and safe copy/edit actions.
+- [ ] Redesign transaction history and transaction details with mobile filters, readable rows, and touch-sized selection targets.
+- [ ] Validate each screen separately and preserve existing model bindings and navigation signals.
+
+### Phase 4 — wallet security and utility dialogs
+- [ ] Redesign passphrase, second-authentication, sign/verify-message, multisig, QR code, and intro dialogs using responsive layouts and touch-sized actions.
+- [ ] Redesign options/settings with mobile sections or scrollable grouped panels while preserving all option mappings and validation behavior.
+- [ ] Redesign RPC console, about, and other utility screens with readable typography, safe scrolling, and Android-appropriate dialog sizing.
+- [ ] Build and test each dialog after its individual presentation change.
+
+### Phase 5 — shared polish, resources, and validation
+- [ ] Add or update only presentation resources required by the theme, keeping existing semantic icon/action mappings.
+- [ ] Consolidate repeated style declarations into a maintainable shared QSS/theme mechanism if compatible with the current build and without affecting business logic.
+- [ ] Test portrait and landscape layouts at multiple Android screen sizes and density classes.
+- [ ] Check touch targets, text contrast, keyboard/focus navigation, scrolling, clipping, and orientation changes.
+- [ ] Run a final diff review to verify that only presentation-layer files and explicitly approved view sizing/style code changed.
+- [ ] Record build, emulator, physical-device, known limitation, and validation results in this file.
+
+## Completed
+- Built the shell-only Android x86_64 target successfully after the presentation changes.
+- Packaged and signed `novacoin-qt-x86_64-ui-shell-debug.apk` for local validation; installed and launched it on `emulator-5554`.
+- Emulator logcat confirmed `org.qtproject.example.novacoin_qt/org.qtproject.qt5.android.bindings.QtActivity` was displayed with no fatal exception. The existing non-fatal `QMimeDatabase` warning remains.
+
+- Inspected the project UI and Android structure: Qt 5.15 Widgets with `.ui` forms, CMake AUTOUIC/AUTORCC/AUTOMOC, generated `androiddeployqt` packaging, and no repository-level QML or Android source tree.
+- Documented the approved full Android Material redesign plan in this file.
+- Started the main shell presentation step in [`src/qt/bitcoingui.cpp`](src/qt/bitcoingui.cpp:95): removed fixed startup sizing, added an Android-only dark theme, and moved the existing primary action toolbar to the bottom toolbar area on Android without changing action routing.
 
 ## Completed
 - Inspected repository and Git branches.

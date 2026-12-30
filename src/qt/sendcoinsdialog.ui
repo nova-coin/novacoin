@@ -13,9 +13,37 @@
   <property name="windowTitle">
    <string>Send Coins</string>
   </property>
+  <property name="styleSheet">
+   <string notr="true">QDialog#SendCoinsDialog { background: #101318; color: #F4F7FB; }
+QFrame#frameCoinControl { background: #1A2029; border: 1px solid #2B3542; border-radius: 14px; }
+QLabel { color: #AAB5C4; }
+QPushButton { min-height: 48px; padding: 8px 16px; color: #F4F7FB; background: #252F3C; border: none; border-radius: 10px; }
+QPushButton:hover, QPushButton:pressed { background: #30465E; }
+QPushButton#sendButton { background: #65B5FF; color: #101318; font-weight: 700; }
+QPushButton#sendButton:hover, QPushButton#sendButton:pressed { background: #8BC9FF; }
+QCheckBox { min-height: 48px; color: #DCEBFA; }
+QLineEdit, QValidatedLineEdit { min-height: 48px; padding: 8px 12px; color: #F4F7FB; background: #12171E; border: 1px solid #3A4656; border-radius: 10px; }
+QLineEdit:focus, QValidatedLineEdit:focus { border: 2px solid #65B5FF; }
+QScrollArea { background: transparent; border: none; }
+QScrollBar:vertical { background: #151A21; width: 8px; margin: 4px; }
+QScrollBar::handle:vertical { background: #3B4B60; min-height: 48px; border-radius: 4px; }
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0px; }</string>
+  </property>
   <layout class="QVBoxLayout" name="verticalLayout" stretch="0,1,0">
+   <property name="spacing">
+    <number>12</number>
+   </property>
+   <property name="leftMargin">
+    <number>16</number>
+   </property>
+   <property name="topMargin">
+    <number>16</number>
+   </property>
+   <property name="rightMargin">
+    <number>16</number>
+   </property>
    <property name="bottomMargin">
-    <number>8</number>
+    <number>16</number>
    </property>
    <item>
     <widget class="QFrame" name="frameCoinControl">
@@ -638,6 +666,12 @@
      <property name="widgetResizable">
       <bool>true</bool>
      </property>
+     <property name="horizontalScrollBarPolicy">
+      <enum>Qt::ScrollBarAlwaysOff</enum>
+     </property>
+     <property name="verticalScrollBarPolicy">
+      <enum>Qt::ScrollBarAsNeeded</enum>
+     </property>
      <widget class="QWidget" name="scrollAreaWidgetContents">
       <property name="geometry">
        <rect>
@@ -679,6 +713,12 @@
     <layout class="QHBoxLayout" name="horizontalLayout">
      <item>
       <widget class="QPushButton" name="addButton">
+       <property name="minimumSize">
+        <size>
+         <width>0</width>
+         <height>48</height>
+        </size>
+       </property>
        <property name="toolTip">
         <string>Send to multiple recipients at once</string>
        </property>
@@ -696,6 +736,12 @@
      </item>
      <item>
       <widget class="QPushButton" name="clearButton">
+       <property name="minimumSize">
+        <size>
+         <width>0</width>
+         <height>48</height>
+        </size>
+       </property>
        <property name="sizePolicy">
         <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
          <horstretch>0</horstretch>
@@ -764,8 +810,8 @@
       <widget class="QPushButton" name="sendButton">
        <property name="minimumSize">
         <size>
-         <width>150</width>
-         <height>0</height>
+         <width>0</width>
+         <height>52</height>
         </size>
        </property>
        <property name="toolTip">

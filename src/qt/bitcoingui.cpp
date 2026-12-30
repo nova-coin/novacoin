@@ -92,7 +92,6 @@ BitcoinGUI::BitcoinGUI(QWidget *parent):
     aboutDialog(0),
     optionsDialog(0)
 {
-    resize(850, 550);
     setWindowTitle(tr("NovaCoin") + " - " + tr("Wallet"));
 #ifndef Q_OS_MAC
     qApp->setWindowIcon(QIcon(":icons/bitcoin"));
@@ -106,10 +105,8 @@ BitcoinGUI::BitcoinGUI(QWidget *parent):
     if(nQtStyle < 0) nQtStyle = 0;
 
     if(!nQtStyle) {
-        resize(850, 550);
         qApp->setStyleSheet("");
     } else if(nQtStyle == 1) {
-        resize(850, 525);
 #ifndef Q_OS_MAC
         qApp->setStyleSheet("QToolBar QToolButton { text-align: center; width: 100%; \
           padding-left: 5px; padding-right: 5px; padding-top: 2px; padding-bottom: 2px; \
@@ -125,7 +122,6 @@ BitcoinGUI::BitcoinGUI(QWidget *parent):
           #toolbar { border: none; height: 100%; min-width: 150px; max-width: 150px; }");
 #endif
     } else {
-        resize(850, 525);
 #ifndef Q_OS_MAC
         qApp->setStyleSheet("QToolBar QToolButton { text-align: center; width: 100%; \
           color: white; background-color: grey; padding-left: 5px; padding-right: 5px; \
@@ -157,6 +153,28 @@ BitcoinGUI::BitcoinGUI(QWidget *parent):
           background-color: grey; }");
 #endif
     }
+
+#ifdef Q_OS_ANDROID
+    // Keep the Android shell fluid and touch-friendly without changing any
+    // QAction routing or page-switching behavior.
+    qApp->setStyleSheet(
+        "QMainWindow { background: #101318; color: #F4F7FB; }"
+        "QMenuBar { background: #171B22; color: #F4F7FB; padding: 4px; }"
+        "QMenuBar::item { padding: 10px 14px; border-radius: 8px; }"
+        "QMenuBar::item:selected { background: #28303B; }"
+        "QMenu { background: #202631; color: #F4F7FB; border: 1px solid #343D4B; }"
+        "QMenu::item { padding: 12px 18px; }"
+        "QMenu::item:selected { background: #39485A; }"
+        "QToolBar { background: #171B22; border: none; spacing: 4px; padding: 8px; }"
+        "QToolButton { color: #B8C2D1; background: transparent; border: none; border-radius: 12px; "
+        "min-width: 56px; min-height: 56px; padding: 6px 4px; }"
+        "QToolButton:hover, QToolButton:checked { color: #FFFFFF; background: #30465E; }"
+        "QStatusBar { background: #171B22; color: #AAB5C4; }"
+        "QStatusBar::item { border: none; }"
+        "QProgressBar { background: #252C36; color: #F4F7FB; border: none; border-radius: 6px; "
+        "min-height: 12px; text-align: center; }"
+        "QProgressBar::chunk { background: #65B5FF; border-radius: 6px; }");
+#endif
 
     // Accept D&D of URIs
     setAcceptDrops(true);
@@ -469,8 +487,13 @@ void BitcoinGUI::createToolBars(int nQtStyle)
     QToolBar *toolbar = addToolBar(tr("Primary tool bar"));
     toolbar->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
     toolbar->setMovable(false);
-    toolbar->setIconSize(QSize(32, 32));
+    toolbar->setFloatable(false);
+    toolbar->setIconSize(QSize(28, 28));
 
+#ifdef Q_OS_ANDROID
+    toolbar->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+    addToolBar(Qt::BottomToolBarArea, toolbar);
+#else
     if(!nQtStyle) {
         toolbar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     } else {
@@ -479,6 +502,7 @@ void BitcoinGUI::createToolBars(int nQtStyle)
         addToolBar(Qt::LeftToolBarArea, toolbar);
         toolbar->setOrientation(Qt::Vertical);
     }
+#endif
 
     toolbar->addAction(overviewAction);
     toolbar->addAction(sendCoinsAction);
